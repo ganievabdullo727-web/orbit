@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080911">
+  <title>ORBIT — Атлас планет</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="/motion.css">
+</head>
+<body>
+  <main class="scene" data-planet="saturn">
+    <canvas class="stars" aria-hidden="true"></canvas>
+
+    <header class="top">
+      <a class="brand brand-link" href="#/" aria-label="ORBIT — главная">
+        <svg width="29" height="29" viewBox="0 0 36 36" aria-hidden="true" fill="none">
+          <circle cx="18" cy="18" r="8.5" stroke="currentColor" stroke-width="1.2"/>
+          <ellipse cx="18" cy="18" rx="16" ry="5.6" transform="rotate(-33 18 18)" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="29.7" cy="9.7" r="2" fill="currentColor"/>
+        </svg>
+        ORBIT
+      </a>
+      <nav aria-label="Страницы атласа" data-gloss>
+        <a href="#/" data-route="home">Атлас</a>
+        <a href="#/missions" data-route="missions">Экспедиции</a>
+        <a href="#/system" data-route="system">Орбиты</a>
+        <a href="#/compare" data-route="compare">Сравнение</a>
+      </nav>
+      <span class="masthead"><b>01</b> / ОБСЕРВАТОРИЯ</span>
+    </header>
+
+    <section class="hero">
+      <span class="light-scrim" aria-hidden="true"></span>
+      <div class="info" aria-live="polite">
+        <span class="signal" id="number">06 / СОЛНЕЧНАЯ СИСТЕМА</span>
+        <h1 id="name">Сатурн</h1>
+        <span class="type-badge" id="planet-type">Газовый гигант</span><span id="texture-info" hidden>Иллюстрация: карта поверхности недоступна</span>
+        <p id="description">На освещённой стороне Сатурна кольца отбрасывают на облака целые полосы тени.</p>
+        <dl class="facts">
+          <div class="fact"><dt>ДИАМЕТР</dt><dd id="planet-diameter">120 536 км</dd></div>
+          <div class="fact"><dt>ДО СОЛНЦА</dt><dd id="planet-distance">1,4 млрд км</dd></div>
+        </dl>
+        <a class="downlink" href="#/catalog">Листай атлас <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="side-index" aria-hidden="true">3D / СЦЕНА</div>
+      <div class="art">
+        <div class="view-frame" aria-hidden="true"></div>
+        <div id="stage" tabindex="0" role="group" aria-label="3D-модель планеты" aria-describedby="controls-help"></div>
+        <div id="mission-status" class="mission-pill" aria-live="polite" hidden></div>
+        <p id="viewer-status" role="status">Загружаю 3D-модели…</p>
+        <div class="viewer-bar">
+          <label class="model-pick">Объект <select id="body-jump" aria-label="Объект в 3D"></select></label><span id="controls-help">Поворот — перетяни. Зум — Alt + колесо, щипок или +/−.</span>
+          <div class="view-controls" role="group" aria-label="Камера">
+            <button type="button" id="zoom-out" title="Отдалить" aria-label="Отдалить">−</button>
+            <button type="button" id="zoom-in" title="Приблизить" aria-label="Приблизить">+</button>
+            <button type="button" id="spin" title="Автовращение" aria-label="Автовращение" aria-pressed="false">⟳</button>
+            <button type="button" id="reset" title="Сбросить ракурс" aria-label="Сбросить">↺</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="glass" data-gloss aria-label="Выбор планеты. Можно нажать или перетащить выделение.">
+      <button data-id="sun" disabled hidden aria-pressed="false"><span class="planet-chip" aria-hidden="true"></span>Солнце</button>
+      <button data-id="mercury" disabled hidden aria-pressed="false"><span class="planet-chip" aria-hidden="true"></span>Меркурий</button>
+      <button data-id="venus" disabled hidden aria-pressed="false"><span class="planet-chip" aria-hidden="true"></span>Венера</button>
+      <button data-id="earth" disabled hidden aria-pressed="false"><span class="planet-chip" aria-hidden="true"></span>Земля</button>
+      <button data-id="moon" disabled hidden aria-pressed="false"><span class="planet-chip" aria-hidden="true"></span>Луна</button>
+      <button data-id="mars" disabled aria-pressed="false"><span class="planet-chip" aria-hidden="true"></span>Марс</button>
+      <button data-id="jupiter" disabled aria-pressed="false"><span class="planet-chip" aria-hidden="true"></span>Юпитер</button>
+      <button data-id="saturn" disabled aria-pressed="true"><span class="planet-chip" aria-hidden="true"></span>Сатурн</button>
+      <button data-id="uranus" disabled aria-pressed="false"><span class="planet-chip" aria-hidden="true"></span>Уран</button>
+      <button data-id="neptune" disabled hidden aria-pressed="false"><span class="planet-chip" aria-hidden="true"></span>Нептун</button>
+      <button data-id="pluto" disabled hidden aria-pressed="false"><span class="planet-chip" aria-hidden="true"></span>Плутон</button>
+    </nav>
+    </section>
+
+
+    <div class="catalogue">
+      <section class="editorial-section" id="atlas-catalogue">
+        <div class="editorial-grid">
+          <div><span class="section-tag">01 / КАТАЛОГ</span><h2 class="editorial-title">Солнечная система</h2></div>
+          <p class="section-intro">Восемь планет, Солнце, Луна и Плутон. Открой любой объект в 3D.</p>
+        </div>
+        <div class="cards-grid" id="atlas-cards"></div>
+      </section>
+      <section class="editorial-section">
+        <div class="editorial-grid">
+          <div><span class="section-tag">02 / МАРШРУТЫ</span><h2 class="editorial-title">Подлети ближе</h2></div>
+          <p class="section-intro">Экспедиции переводят камеру на нужный ракурс. После пролёта можно снова управлять ей самому.</p>
+        </div>
+        <div class="mission-grid" id="mission-preview"></div>
+        <a class="downlink" href="#/missions">Все экспедиции <span aria-hidden="true">↗</span></a>
+      </section>
+      <section class="editorial-section">
+        <div class="callout interactive-glass" data-gloss>
+          <div><span class="section-tag">03 / МАСШТАБ</span><h2 class="editorial-title">Насколько больше Юпитер?</h2></div>
+          <a class="downlink" href="#/compare">Сравнить планеты <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+      <section class="editorial-section gloss-deck" id="light-lab">
+        <div class="editorial-grid">
+          <div>
+            <span class="section-tag">04 / СВЕТ В КАДРЕ</span>
+            <h2 class="editorial-title">Поверни Солнце.<br>Увидь другой мир.</h2>
+          </div>
+          <p class="section-intro">Проведи источник света от дня к ночи. На Земле проступят огни городов, а на Сатурне изменится тень от колец.</p>
+        </div>
+        <div class="deck-grid">
+          <div class="interactive-glass light-preview" data-gloss>
+            <span class="preview-mark">ПРЕДПРОСМОТР СВЕТА</span>
+            <canvas id="light-preview" aria-label="Схематичный предпросмотр освещения"></canvas>
+          </div>
+          <div class="interactive-glass deck-copy" data-gloss>
+            <span class="section-tag">РЕЖИМ НАБЛЮДЕНИЯ</span>
+            <p class="section-intro">Угол меняет положение источника в 3D-сцене, не двигая планету.</p>
+            <div class="range-row">
+              <label for="sun-angle">Угол светила</label>
+              <output id="sun-value" for="sun-angle">0°</output>
+              <input type="range" id="sun-angle" min="-180" max="180" step="1" value="0">
+            </div>
+            <button type="button" class="downlink stage-link" id="apply-light">Применить в 3D <span aria-hidden="true">↗</span></button>
+            <button type="button" class="downlink stage-link" id="reset-light">Вернуть начальный угол</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+    <section class="exp-view" id="journal-page" hidden aria-labelledby="journal-title">
+      <div class="editorial-section">
+        <div class="editorial-grid">
+          <div><span class="section-tag">ПОЛЁТНЫЙ ЖУРНАЛ</span><h2 class="editorial-title" id="journal-title" tabindex="-1">Экспедиции</h2></div>
+          <p class="section-intro">Четыре ракурса для первого полёта. Выбери маршрут, чтобы вернуться к модели и начать сближение.</p>
+        </div>
+        <div class="mission-grid" id="mission-list"></div>
+        <a class="downlink" href="#/">Вернуться в обсерваторию</a>
+      </div>
+    </section>
+    <section class="exp-view" id="compare-page" hidden aria-labelledby="compare-title">
+      <div class="editorial-section">
+        <div class="editorial-grid">
+          <div><span class="section-tag">ДАННЫЕ НАБЛЮДЕНИЙ</span><h2 class="editorial-title" id="compare-title" tabindex="-1">Сравнение</h2></div>
+          <p class="section-intro">Поставь рядом два небесных тела и поверни каждое отдельно. Модели показаны в одинаковом масштабе просмотра; реальные размеры и расстояния — ниже.</p>
+        </div>
+        <div class="metric-panel interactive-glass" data-gloss>
+          <div class="comparison-controls">
+            <label>Первая планета<select id="compare-first"></select></label>
+            <label>Вторая планета<select id="compare-second"></select></label>
+          </div>
+          <div id="compare-stage" aria-label="Обзор двух 3D-моделей">
+  <div class="compare-pane" aria-label="Левая 3D-модель"><strong></strong></div>
+  <div class="compare-pane" aria-label="Правая 3D-модель"><strong></strong></div>
+  <div class="compare-tools"><p class="small-note" id="compare-tip" role="status">Загружаю 3D-модели…</p>
+    <button id="compare-reset" class="downlink stage-link" type="button">Сбросить ракурс</button></div>
+</div>
+<div id="comparison-output" aria-live="polite"></div>
+        </div>
+        <a class="downlink" href="#/">Вернуться в обсерваторию</a>
+      </div>
+    </section>
+
+    <section class="exp-view" id="system-page" hidden aria-labelledby="system-title">
+      <div class="editorial-section">
+        <div class="editorial-grid">
+          <div>
+            <span class="section-tag">ОРБИТАЛЬНАЯ КАРТА</span>
+            <h2 class="editorial-title" id="system-title" tabindex="-1">Орбиты</h2>
+          </div>
+          <p class="section-intro">Запусти время или перемести ползунок. Планеты проходят схему с относительными скоростями, рассчитанными по длительности их года.</p>
+        </div>
+        <div class="system-frame">
+          <div class="interactive-glass orbit-map" id="orbit-map" data-gloss>
+            <svg id="orbit-drawing" viewBox="0 0 640 400" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="orbit-star">
+                  <stop offset="0" stop-color="#ffffff"/>
+                  <stop offset=".36" stop-color="#fff0c8"/>
+                  <stop offset=".63" stop-color="#ffbe6c"/>
+                  <stop offset="1" stop-color="#ff813b" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="orbit-trail" x1="0" y1="1" x2="1" y2="0">
+                  <stop stop-color="#86aaff" stop-opacity=".25"/>
+                  <stop offset="1" stop-color="#edcaff" stop-opacity=".75"/>
+                </linearGradient>
+              </defs>
+              <line id="orbit-radius" x1="320" y1="200" x2="320" y2="200" stroke="#dbc5ffc9" stroke-width="1" stroke-dasharray="4 5"/>
+              <circle cx="320" cy="200" r="46" fill="url(#orbit-star)"/>
+              <circle cx="320" cy="200" r="13" fill="#ffe9ba"/>
+            </svg>
+          </div>
+          <aside class="interactive-glass system-side" data-gloss>
+            <span class="section-tag">ВЫБРАНО</span>
+            <h3 class="editorial-title" id="orbit-body">Земля</h3>
+            <dl class="facts">
+              <div class="fact"><dt>Длина года</dt><dd id="orbit-period">365 дней</dd></div>
+              <div class="fact"><dt>От Солнца</dt><dd id="orbit-distance">150 млн км</dd></div>
+            </dl>
+            <div class="orbit-key" id="orbit-key" aria-label="Планеты на схеме"></div>
+            <a href="#/planet/earth" id="orbit-jump" class="downlink">Открыть в 3D <span aria-hidden="true">↗</span></a>
+          </aside>
+        </div>
+        <div class="interactive-glass system-time" data-gloss>
+          <button type="button" class="downlink stage-link" id="orbit-play" aria-pressed="false">Запустить время</button>
+          <div class="range-row">
+            <label for="orbit-day">Дни симуляции</label>
+            <output for="orbit-day" id="orbit-day-value">0 дн.</output>
+            <input type="range" min="0" max="36530" step="1" value="0" id="orbit-day">
+          </div>
+        </div>
+        <div class="orbital-legend"><span><i style="--mark:#ffe4bf"></i> Главный пояс астероидов</span><span><i style="--mark:#bda9ff"></i> Пояс Койпера</span><span><i style="--mark:#b5dafa"></i> Орбита Луны вокруг Земли</span></div>
+<p class="small-note">Схема не в масштабе: размер планет, расстояния и стартовые положения условные. <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/">Периоды обращения — NASA</a>.</p>
+      </div>
+    </section>
+
+    <footer class="bottom">
+      <span>ИНТЕРАКТИВНЫЙ АТЛАС</span>
+      <span><a href="https://science.nasa.gov/solar-system/planets/planet-sizes-and-locations-in-our-solar-system/">Данные NASA</a> · <a href="https://github.com/Depal-Jakub/orbital-bloom/blob/main/ASSET_INVENTORY.md#primary-sources">Blue Marble / Black Marble</a> · <a href="https://cloud.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://science.nasa.gov/resource/pluto-global-color-map/">Карта Плутона — NASA/New Horizons</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
+    </footer>
+  </main>
+
+  
+  
+  
+  
+  
+  <script defer src="app.js"></script>
+  <script defer src="motion.js"></script>
+  <script type="module" src="viewer.js"></script>
+</body>
+</html>

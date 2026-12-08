@@ -1,0 +1,192 @@
+/* Верхнее меню: один стеклянный селектор, общий для всех страниц. */
+.glass-route-nav {
+  position: relative;
+  isolation: isolate;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.glass-route-nav > a[data-route] {
+  position: relative;
+  z-index: 2;
+  -webkit-user-drag: none;
+}
+
+.glass-route-nav.has-route-liquid > a[data-route][aria-current="page"],
+.glass-route-nav.has-route-liquid > a[data-route]:hover {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.glass-route-nav.has-route-liquid > a[data-route][aria-current="page"],
+.glass-route-nav > a.is-route-preview {
+  color: #fff;
+  text-shadow: 0 1px 8px #1b1226ba;
+}
+
+.route-liquid {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  bottom: 4px;
+  inset-inline-start: 0;
+  width: 12px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, width;
+}
+
+.route-liquid svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 8px #06071380);
+}
+
+.glass-route-nav.is-route-dragging,
+.glass-route-nav.is-route-dragging > a[data-route] { cursor: ew-resize; }
+
+.route-ripple {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.route-ripple i {
+  position: absolute;
+  inset: -30% -18%;
+  opacity: 0;
+  border-radius: inherit;
+  background: linear-gradient(108deg,transparent 25%,#9ecbff1a 41%,#f8e6ff78 50%,#bd9cff25 58%,transparent 74%);
+  filter: blur(6px);
+}
+
+.route-wash {
+  position: fixed;
+  z-index: 8;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.route-wash i {
+  position: absolute;
+  inset: -23% -34%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 50% 37%,#b6d9ff38,transparent 38%),
+    radial-gradient(ellipse at 55% 52%,#ceb8fc3b,transparent 64%);
+  filter: blur(38px);
+  mix-blend-mode: screen;
+}
+
+.orbit-focus-btn,
+.orbit-focus-exit {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid #dce7ff69;
+  border-radius: 999px;
+  background: linear-gradient(155deg,#daceffaa,#8275aa32 42%,#19182cbf);
+  color: #fcf8ff;
+  font: 550 11px/1.2 system-ui,sans-serif;
+  box-shadow: inset 0 1px 1px #f7efffc2,0 8px 22px #08061080;
+  cursor: pointer;
+}
+
+.orbit-focus-btn[hidden],
+.orbit-focus-exit[hidden] { display: none !important; }
+
+.orbit-focus-btn svg,
+.orbit-focus-exit svg { flex: none; }
+
+.orbit-focus-btn:hover,
+.orbit-focus-exit:hover { background: linear-gradient(155deg,#dfd4ffc2,#9886ba49 54%,#25233fba); }
+
+.orbit-focus-btn:focus-visible,
+.orbit-focus-exit:focus-visible { outline: 2px solid #f8e4ff; outline-offset: 4px; }
+
+.top .focus-entry {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 13px;
+}
+
+body.is-observing { overflow: hidden; }
+
+body.is-observing .scene > :not(.hero):not(.stars) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+body.is-observing .hero {
+  position: fixed;
+  display: block;
+  z-index: 25;
+  inset: 0;
+  height: 100dvh;
+  width: 100vw;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 56% 45%,var(--planet-halo,#4b5e8e55),transparent 69%),
+    #050712;
+}
+
+body.is-observing .hero .art {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  margin: 0;
+  transform: none;
+}
+
+body.is-observing .hero #stage { inset: 0; }
+
+body.is-observing .hero #stage canvas {
+  mask-image: linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent);
+  -webkit-mask-image: linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent);
+}
+
+body.is-observing .hero .info,
+body.is-observing .hero .side-index,
+body.is-observing .hero .light-scrim,
+body.is-observing .hero .glass,
+body.is-observing .hero .viewer-bar,
+body.is-observing .hero .mission-pill {
+  display: none !important;
+}
+
+.orbit-focus-exit {
+  position: absolute;
+  top: max(14px,env(safe-area-inset-top));
+  right: max(16px,env(safe-area-inset-right));
+  z-index: 14;
+}
+
+@media (max-width: 740px) {
+  .top .focus-entry { margin-inline: auto 0; }
+  .orbit-focus-btn { padding-inline: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-liquid { will-change: auto; }
+  .route-wash,
+  .route-ripple { display: none; }
+}
