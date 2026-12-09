@@ -1,5 +1,4 @@
 (() => {
-  <script defer src="./i18n.js"></script>
   const menu = document.querySelector('.top nav')
   const hero = document.querySelector('.hero')
   const header = document.querySelector('.top')
